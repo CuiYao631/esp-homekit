@@ -39,13 +39,15 @@ def gen_homekit_setup_uri(category, password, setup_id, version=0, reserved=0, f
     return 'X-HM://%s%s' % (''.join(reversed(encodedPayload)), setup_id)
 
 
-def gen_homekit_qrcode(setup_uri, password, transparent=False):
+def gen_homekit_qrcode(setup_uri, password, category, transparent=False):
     back_color = 'transparent' if transparent else 'white'
 
     # open template
     template = PIL.Image.open(os.path.join(script_dir, 'qrcode.png'))
 
-    img = PIL.Image.new('RGBA', template.size, None)
+    # increase image height to accommodate additional text
+    new_height = template.size[1] + 120  # add 120 pixels for two lines of text
+    img = PIL.Image.new('RGBA', (template.size[0], new_height), None)
     draw = PIL.ImageDraw.Draw(img)
 
     if not transparent:
@@ -75,6 +77,41 @@ def gen_homekit_qrcode(setup_uri, password, transparent=False):
         draw.text((173 + i*49, 38-13), setup_code[i], font=font, fill=(0, 0, 0))
         draw.text((173 + i*49, 88), setup_code[i+4], font=font, fill=(0, 0, 0))
 
+    # add additional text below QR code
+    text_font = PIL.ImageFont.truetype(os.path.join(script_dir, 'SF-Mono-Bold.otf'), 34)
+    
+    # device category to name mapping
+    category_names = {
+        1: "HomeKit Device",
+        2: "HomeKit Bridge", 
+        3: "HomeKit Fan",
+        4: "Garage Door Opener",
+        5: "HomeKit Lightbulb",
+        6: "HomeKit Lock",
+        7: "HomeKit Outlet",
+        8: "HomeKit Switch",
+        9: "HomeKit Thermostat",
+        10: "HomeKit Sensor",
+        11: "Security System",
+        14: "HomeKit Door",
+        15: "HomeKit Window",
+        16: "Window Covering"
+    }
+    
+    # first line: Company name
+    first_line = "XcuiTech Inc."
+    text_bbox = draw.textbbox((0, 0), first_line, font=text_font)
+    text_width = text_bbox[2] - text_bbox[0]
+    text_x = (img.width - text_width) // 2
+    draw.text((text_x, 560), first_line, font=text_font, fill=(0, 0, 0))
+    
+    # second line: Fixed device name
+    device_name = "HomeKit Outlet"
+    pairing_bbox = draw.textbbox((0, 0), device_name, font=text_font)
+    pairing_width = pairing_bbox[2] - pairing_bbox[0]
+    pairing_x = (img.width - pairing_width) // 2
+    draw.text((pairing_x, 595), device_name, font=text_font, fill=(0, 0, 0))
+
     return img
 
 
@@ -97,7 +134,7 @@ def main():
     setupURI = gen_homekit_setup_uri(args.category, args.password, args.setup_id)
 
     qrcodeImage = gen_homekit_qrcode(
-        setupURI, args.password, transparent=args.transparent
+        setupURI, args.password, args.category, transparent=args.transparent
     )
 
     qrcodeImage.save(args.output_image)

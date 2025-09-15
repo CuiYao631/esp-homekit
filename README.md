@@ -77,6 +77,10 @@ python tools/gen_qrcode [--transparent] <category> <password> <setup_id> <output
 - **output_image**: 输出的二维码图片文件路径
 - **--transparent** (可选): 生成透明背景的二维码
 
+> **新功能**: 生成的二维码图片现在会在二维码下方显示两行额外信息：
+> - 第一行：完整的 Setup URI
+> - 第二行：配对密码和 Setup ID
+
 ### 使用示例
 
 ```bash
