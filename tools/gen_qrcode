@@ -88,7 +88,7 @@ def main():
 
     args = parser.parse_args()
 
-    if not re.match('\d{3}-\d{2}-\d{3}', args.password):
+    if not re.match(r'\d{3}-\d{2}-\d{3}', args.password):
         raise ValueError('Invalid password')
 
     if not re.match('[0-9A-Z]{4}', args.setup_id):

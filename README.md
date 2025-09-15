@@ -39,8 +39,63 @@ Or just find value of category enum you set in main accessory:
 (notice "**homekit_accessory_category_lightbulb**" <- this is accessory category code)
 
 Then you need to generate QR code using supplied script:
+
+### 安装依赖
+
+首先安装所需的Python依赖：
+```bash
+cd tools
+pip install -r requirements.txt
 ```
-tools/gen_qrcode 5 123-45-678 1QJ8 qrcode.png
+
+### 基本用法
+
+```bash
+python tools/gen_qrcode [--transparent] <category> <password> <setup_id> <output_image>
 ```
+
+### 参数说明
+
+- **category** (数字): HomeKit 设备分类
+  - `1` = 其他
+  - `2` = 桥接器  
+  - `3` = 风扇
+  - `4` = 车库门开启器
+  - `5` = 照明
+  - `6` = 锁
+  - `7` = 插座
+  - `8` = 开关
+  - `9` = 恒温器
+  - `10` = 传感器
+  - `11` = 安全系统
+  - `14` = 门
+  - `15` = 窗户
+  - `16` = 窗户覆盖物
+
+- **password**: HomeKit 配对密码 (格式: XXX-XX-XXX)
+- **setup_id**: 4位大写字母或数字的设置ID (格式: XXXX)
+- **output_image**: 输出的二维码图片文件路径
+- **--transparent** (可选): 生成透明背景的二维码
+
+### 使用示例
+
+```bash
+# 生成智能灯泡的二维码
+python tools/gen_qrcode 5 123-45-678 1QJ8 lightbulb_qr.png
+
+# 生成智能开关的二维码  
+python tools/gen_qrcode 8 987-65-432 XY34 switch_qr.png
+
+# 生成透明背景的传感器二维码
+python tools/gen_qrcode --transparent 10 456-78-901 QR56 sensor_qr.png
+
+# 生成插座的二维码
+python tools/gen_qrcode 7 111-22-333 MN78 outlet_qr.png
+```
+
+### 格式要求
+
+- **密码格式**: 必须是 `XXX-XX-XXX` 格式（8位数字，用短横线分隔）
+- **Setup ID格式**: 必须是4位大写字母或数字
 
 ![QR code example](qrcode-example.png)
